@@ -1,4 +1,4 @@
-const CACHE_NAME = 'macro-tracker-v8';
+const CACHE_NAME = 'macro-tracker-v9';
 
 // Install - cache core files
 self.addEventListener('install', event => {
