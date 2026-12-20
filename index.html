@@ -2769,7 +2769,7 @@
         // already raw, processed (sausage, deli, jerky...) or branded is left alone.
         // Names are kept so cloud merge (keyed by name) doesn't create duplicates.
         const RAW_MEAT_FIX = [
-            [/sirloin/, { p: 20.9, c: 0, f: 10.7, k: 183 }],
+            [/sirl(oi|io)n/, { p: 20.9, c: 0, f: 10.7, k: 183 }],
             [/chicken\s*breast/, { p: 22.5, c: 0, f: 2.6, k: 120 }],
             [/chicken\s*thigh/, { p: 19.7, c: 0, f: 4.1, k: 121 }],
             [/salmon/, { p: 20.4, c: 0, f: 13.4, k: 208 }],
@@ -2783,7 +2783,7 @@
             [/\b(ribeye|rib-eye|strip steak|ny strip|flank steak|skirt steak|filet|tenderloin steak)\b/, { p: 19, c: 0, f: 16, k: 220 }]
         ];
         function applyRawMeatFix() {
-            if (localStorage.getItem('rawMeatFixV1')) return false;
+            if (localStorage.getItem('rawMeatFixV2')) return false;
             const skip = /raw|sausage|deli|jerky|bacon|ham\b|roasted|smoked|canned|breaded|nugget|patty|meatball|broth|stock|soup|sandwich|\(cooked|cooked\)/;
             let changed = false;
             foodDatabase.forEach(food => {
@@ -2798,7 +2798,7 @@
                 food.calories = v.k; food.customCalories = true;
                 changed = true;
             });
-            localStorage.setItem('rawMeatFixV1', '1');
+            localStorage.setItem('rawMeatFixV2', '1');
             if (changed) localStorage.setItem('foodDatabase', JSON.stringify(foodDatabase));
             return changed;
         }
