@@ -2139,7 +2139,6 @@
                         applyDensitySeed(); // backfill volume<->weight data
                         applyRecipeSeed();
                         applyPieceSeed(); // backfill piece weights (after recipe foods are added)
-                        applyRawMeatFix();
                         applyRecipeMealSeed();
                         localStorage.setItem('foodDatabase', JSON.stringify(foodDatabase));
                         loadedFromCloud = true;
@@ -2466,7 +2465,6 @@
             applyDensitySeed(); // backfill volume<->weight data
             if (applyRecipeSeed() | applyRecipeMealSeed()) syncToFirebase();
             applyPieceSeed(); // backfill piece weights (after recipe foods are added)
-            if (applyRawMeatFix()) syncToFirebase();
             renderFoodList();
             updateFoodSelectors();
             renderSavedMeals();
@@ -2760,45 +2758,6 @@
                 }
                 if (g > 0) { food.pieceGrams = g; food.pieceWeightUnit = 'g'; changed = true; }
             });
-            if (changed) localStorage.setItem('foodDatabase', JSON.stringify(foodDatabase));
-            return changed;
-        }
-
-        // One-time fix: meats entered with cooked-weight macros are switched to raw
-        // (as purchased) values per 100g, USDA reference. Matched by name; anything
-        // already raw, processed (sausage, deli, jerky...) or branded is left alone.
-        // Names are kept so cloud merge (keyed by name) doesn't create duplicates.
-        const RAW_MEAT_FIX = [
-            [/sirl(oi|io)n/, { p: 20.9, c: 0, f: 10.7, k: 183 }],
-            [/chicken\s*breast/, { p: 22.5, c: 0, f: 2.6, k: 120 }],
-            [/chicken\s*thigh/, { p: 19.7, c: 0, f: 4.1, k: 121 }],
-            [/salmon/, { p: 20.4, c: 0, f: 13.4, k: 208 }],
-            [/ground beef.*(90|10)/, { p: 20, c: 0, f: 10, k: 176 }],
-            [/ground beef.*(85|15)/, { p: 18.6, c: 0, f: 15, k: 215 }],
-            [/ground beef.*(93|7)\b/, { p: 21.4, c: 0, f: 7, k: 152 }],
-            [/pork\s*tenderloin/, { p: 20.9, c: 0, f: 3.5, k: 120 }],
-            [/shrimp/, { p: 20.1, c: 0, f: 0.5, k: 85 }],
-            [/\bcod\b/, { p: 17.8, c: 0, f: 0.7, k: 82 }],
-            [/tilapia/, { p: 20.1, c: 0, f: 1.7, k: 96 }],
-            [/\b(ribeye|rib-eye|strip steak|ny strip|flank steak|skirt steak|filet|tenderloin steak)\b/, { p: 19, c: 0, f: 16, k: 220 }]
-        ];
-        function applyRawMeatFix() {
-            if (localStorage.getItem('rawMeatFixV2')) return false;
-            const skip = /raw|sausage|deli|jerky|bacon|ham\b|roasted|smoked|canned|breaded|nugget|patty|meatball|broth|stock|soup|sandwich|\(cooked|cooked\)/;
-            let changed = false;
-            foodDatabase.forEach(food => {
-                if (!food) return;
-                const name = (food.name || '').trim().toLowerCase();
-                if (skip.test(name) || !['g', 'oz'].includes(food.servingUnit)) return;
-                const hit = RAW_MEAT_FIX.find(([re]) => re.test(name));
-                if (!hit) return;
-                const v = hit[1];
-                food.servingAmount = 100; food.servingUnit = 'g';
-                food.protein = v.p; food.carbs = v.c; food.fats = v.f; food.fiber = 0;
-                food.calories = v.k; food.customCalories = true;
-                changed = true;
-            });
-            localStorage.setItem('rawMeatFixV2', '1');
             if (changed) localStorage.setItem('foodDatabase', JSON.stringify(foodDatabase));
             return changed;
         }
